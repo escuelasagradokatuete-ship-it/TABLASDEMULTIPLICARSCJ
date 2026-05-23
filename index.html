@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TablasSCJ - Escuela 1281</title>
+    <style>
+        :root {
+            --green-duo: #58cc02;
+            --green-dark: #58a700;
+            --blue-duo: #1cb0f6;
+            --blue-dark: #1899d6;
+            --bg-color: #f0f7f4;
+            --text-dark: #4b4b4b;
+            --border-gray: #e2e2e2;
+            --incorrect-color: #ea2b2b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        .app-card {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 8px 0 var(--border-gray);
+            border: 2px solid var(--border-gray);
+            text-align: center;
+            width: 100%;
+            max-width: 420px;
+            box-sizing: border-box;
+        }
+
+        h2 { color: var(--blue-duo); margin-bottom: 5px; margin-top: 0; }
+        .subtitle { color: #777; font-size: 14px; margin-top: 0; margin-bottom: 25px; }
+        
+        .input-group { margin-bottom: 18px; text-align: left; }
+        label { display: block; font-weight: bold; color: var(--text-dark); margin-bottom: 6px; font-size: 14px; }
+        
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ccc;
+            border-radius: 12px;
+            box-sizing: border-box;
+            font-size: 16px;
+            outline: none;
+            background-color: white;
+            font-family: inherit;
+        }
+        select:focus, input:focus { border-color: var(--blue-duo); }
+        
+        .btn-action {
+            background-color: var(--green-duo);
+            color: white;
+            border: none;
+            padding: 14px;
+            width: 100%;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 0 var(--green-dark);
+            margin-top: 10px;
+            transition: all 0.1s ease;
+        }
+        .btn-action:active { transform: translateY(4px); box-shadow: none; }
+        .btn-action:disabled { background-color: #ccc; box-shadow: 0 4px 0 #aaa; cursor: not-allowed; }
+        
+        .error-msg { color: var(--incorrect-color); font-size: 14px; font-weight: bold; margin-top: 10px; display: none; text-align: center; }
+        .loading-text { font-size: 15px; color: #666; font-style: italic; margin-bottom: 15px; }
+
+        #menu-screen, #game-screen { display: none; text-align: left; }
+        
+        .grid-modulos {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .btn-modulo {
+            background: white;
+            border: 2px solid var(--border-gray);
+            padding: 15px 5px;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--text-dark);
+            cursor: pointer;
+            box-shadow: 0 4px 0 var(--border-gray);
+            text-align: center;
+        }
+        .btn-modulo:hover { background-color: #f7f7f7; }
+        .btn-modulo span { display: block; font-size: 11px; color: #999; font-weight: normal; margin-top: 3px; }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border-gray);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        .score-box { background: #ffc800; color: white; padding: 5px 12px; border-radius: 10px; font-weight: bold; box-shadow: 0 2px 0 #e6b400; }
+        .module-title { font-size: 13px; font-weight: bold; color: #aaa; text-transform: uppercase; letter-spacing: 1px; }
+
+        .progress-container {
+            background-color: var(--border-gray);
+            border-radius: 10px;
+            height: 14px;
+            width: 100%;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .progress-bar { background-color: var(--blue-duo); height: 100%; width: 0%; transition: width 0.3s ease; }
+
+        .question-text { font-size: 32px; font-weight: bold; color: var(--text-dark); margin-bottom: 20px; text-align: center; }
+        .options-container { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        
+        .option-btn {
+            background: white;
+            border: 2px solid var(--border-gray);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--text-dark);
+            cursor: pointer;
+            box-shadow: 0 4px 0 var(--border-gray);
+            transition: all 0.1s ease;
+        }
+        .option-btn:hover { background-color: #f7f7f7; }
+        .option-btn.selected { border-color: #84d8ff; background-color: #ddf4ff; box-shadow: 0 4px 0 #84d8ff; }
+
+        .feedback-box { margin-top: 15px; padding: 12px; border-radius: 12px; font-weight: bold; display: none; text-align: center; }
+        .feedback-correct { background-color: #d7ffb8; color: #52c102; border: 2px solid #52c102; }
+        .feedback-incorrect { background-color: #ffdfe0; color: #ea2b2b; border: 2px solid #ea2b2b; }
+
+        #next-btn { display: none; margin-top: 15px; background-color: var(--blue-duo); box-shadow: 0 4px 0 var(--blue-dark); }
+        .status-envio { font-size: 14px; color: #666; margin-top: 10px; font-style: italic; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div class="app-card">
+    
+    <!-- PANTALLA 1: INGRESO GRADUAL -->
+    <div id="login-screen">
+        <h2>TablasSCJ 🔢</h2>
+        <div class="subtitle">Escuela Básica N° 1281 "Sagrado Corazón de Jesús"</div>
+        
+        <div id="loading-database" class="loading-text">Conectando con la lista de la escuela...</div>
+
+        <!-- 1. SELECCIÓN TURNO -->
+        <div class="input-group">
+            <label for="select-turno">1. Seleccioná tu Turno</label>
+            <select id="select-turno" onchange="filtrarGrados()" disabled>
+                <option value="">-- Elegí Turno --</option>
+                <option value="Mañana">Mañana</option>
+                <option value="Tarde">Tarde</option>
+            </select>
+        </div>
+        
+        <!-- 2. SELECCIÓN GRADO -->
+        <div class="input-group">
+            <label for="select-grado">2. Seleccioná tu Grado</label>
+            <select id="select-grado" onchange="filtrarNombres()" disabled>
+                <option value="">-- Primero elegí el turno --</option>
+            </select>
+        </div>
+
+        <!-- 3. SELECCIÓN NOMBRE -->
+        <div class="input-group">
+            <label for="select-nombre">3. Buscá tu Nombre</label>
+            <select id="select-nombre" disabled>
+                <option value="">-- Primero elegí tu grado --</option>
+            </select>
+        </div>
+
+        <!-- 4. VALIDACIÓN CÉDULA -->
+        <div class="input-group">
+            <label for="cedula-input">4. Escribí tu N° de Cédula para ingresar</label>
+            <input type="number" id="cedula-input" placeholder="Ej: 7994548" disabled>
+        </div>
+        
+        <button id="btn-ingresar" class="btn-action" onclick="validarEstudiante()" disabled>INGRESAR AL JUEGO</button>
+        <div id="error" class="error-msg">La cédula no coincide con el alumno seleccionado.</div>
+    </div>
+
+    <!-- PANTALLA 2: SELECCIÓN DE MÓDULOS -->
+    <div id="menu-screen">
+        <h2 style="text-align: center;">Elegí un Módulo</h2>
+        <div class="subtitle" style="text-align: center;" id="saludo-alumno">¡A practicar!</div>
+        
+        <div class="grid-modulos">
+            <button class="btn-modulo" onclick="seleccionarModulo(1)">Módulo 1<span>Tabla del 1</span></button>
+            <button class="btn-modulo" onclick="seleccionarModulo(2)">Módulo 2<span>Tabla del 2</span></button>
+            <button class="btn-modulo" onclick="seleccionarModulo(3)">Módulo 3<span>Tabla del 3</span></button>
+            <button class="btn-modulo" onclick="seleccionarModulo(4)">Módulo 4<span>Tabla del 4</span></button>
+            <button class="btn-modulo" onclick="seleccionarModulo(5)">Módulo 5<span>Tabla del 5</span></button>
+            <button class="btn-modulo" onclick="seleccionarModulo(6)">Módulo 6<span>Tabla del 6</span></button>
+            <button class="btn-modulo" onclick="seleccionarModulo(7)">Módulo 7<span>Tabla del 7</span></button>
+            <button class="btn-modulo" onclick="seleccionarModulo(8)">Módulo 8<span>Tabla del 8</span></button>
+            <button class="btn-modulo" onclick="seleccionarModulo(9)">Módulo 9<span>Tabla del 9</span></button>
+        </div>
+    </div>
+
+    <!-- PANTALLA 3: JUEGO -->
+    <div id="game-screen">
+        <div class="game-header">
+            <div id="current-module" class="module-title">Módulo</div>
+            <div class="score-box">⭐ <span id="score">0</span> pts</div>
+        </div>
+
+        <div class="progress-container">
+            <div id="p-bar" class="progress-bar"></div>
+        </div>
+
+        <div id="question-container">
+            <div id="q-text" class="question-text">¿Cuánto es...?</div>
+            <div id="options" class="options-container"></div>
+        </div>
+
+        <div id="feedback" class="feedback-box"></div>
+
+        <button id="verify-btn" class="btn-action" onclick="verificarRespuesta()">COMPROBAR</button>
+        <button id="next-btn" class="btn-action" onclick="siguientePregunta()">SIGUIENTE</button>
+    </div>
+
+</div>
+
+<script>
+    const URL_GOOGLE_SCRIPT = "https://script.google.com/macros/s/AKfycbzZQvyjA9etgWClT68EBjkhjwHal5Du1rxpm45MbzNLZmEamWRfstfFB9muuGMgtyZ1Cw/exec";
+
+    let DB_ALUMNOS = []; 
+    let alumnoLogueado = null;
+    let bancoPreguntas = [];
+    let puntajeTotal = 0;
+    let indicePreguntaActual = 0;
+    let opcionSeleccionadaIndex = null;
+    let moduloSeleccionadoTexto = "";
+
+    window.onload = function() {
+        fetch(URL_GOOGLE_SCRIPT)
+        .then(response => response.json())
+        .then(data => {
+            DB_ALUMNOS = data;
+            document.getElementById('loading-database').style.display = "none";
+            document.getElementById('select-turno').disabled = false;
+        })
+        .catch(error => {
+            document.getElementById('loading-database').innerText = "❌ Error de conexión con la lista escolar.";
+            console.error(error);
+        });
+    };
+
+    function filtrarGrados() {
+        const turnoSelect = document.getElementById('select-turno').value;
+        const gradoSelect = document.getElementById('select-grado');
+        
+        gradoSelect.innerHTML = '<option value="">-- Elegí tu Grado --</option>';
+        document.getElementById('select-nombre').innerHTML = '<option value="">-- Primero elegí tu grado --</option>';
+        document.getElementById('select-nombre').disabled = true;
+        document.getElementById('cedula-input').disabled = true;
+        document.getElementById('btn-ingresar').disabled = true;
+
+        if (!turnoSelect) {
+            gradoSelect.disabled = true;
+            return;
+        }
+
+        let gradosFiltrados = [...new Set(DB_ALUMNOS.filter(a => a.turno === turnoSelect).map(a => a.grado))];
+        
+        gradosFiltrados.forEach(g => {
+            let opt = document.createElement('option');
+            opt.value = g;
+            opt.innerText = g;
+            gradoSelect.appendChild(opt);
+        });
+        
+        gradoSelect.disabled = false;
+    }
+
+    function filtrarNombres() {
+        const gradoSelect = document.getElementById('select-grado').value;
+        const nombreSelect = document.getElementById('select-nombre');
+        
+        nombreSelect.innerHTML = '<option value="">-- Buscá tu Nombre --</option>';
+        document.getElementById('cedula-input').disabled = true;
+        document.getElementById('btn-ingresar').disabled = true;
+
+        if (!gradoSelect) {
+            nombreSelect.disabled = true;
+            return;
+        }
+
+        let alumnosFiltrados = DB_ALUMNOS.filter(a => a.grado === gradoSelect).sort((a,b) => a.nombre.localeCompare(b.nombre));
+
+        alumnosFiltrados.forEach(a => {
+            let opt = document.createElement('option');
+            opt.value = a.cedula; 
+            opt.innerText = a.nombre;
+            nombreSelect.appendChild(opt);
+        });
+
+        nombreSelect.disabled = false;
+        document.getElementById('cedula-input').disabled = false;
+        document.getElementById('btn-ingresar').disabled = false;
+    }
+
+    function validarEstudiante() {
+        const cedulaSeleccionada = document.getElementById('select-nombre').value;
+        const cedulaEscrita = document.getElementById('cedula-input').value.trim();
+        const errorDiv = document.getElementById('error');
+
+        if (!cedulaSeleccionada || !cedulaEscrita) {
+            alert("Por favor completa todos los pasos.");
+            return;
+        }
+
+        if (cedulaEscrita === cedulaSeleccionada) {
+            errorDiv.style.display = "none";
+            alumnoLogueado = DB_ALUMNOS.find(a => a.cedula === cedulaEscrita);
+            
+            document.getElementById('login-screen').style.display = "none";
+            document.getElementById('menu-screen').style.display = "block";
+            document.getElementById('saludo-alumno').innerText = `Estudiante: ${alumnoLogueado.nombre} (${alumnoLogueado.grado})`;
+        } else {
+            errorDiv.style.display = "block";
+        }
+    }
+
+    function seleccionarModulo(numeroTabla) {
+        moduloSeleccionadoTexto = "Tabla del " + numeroTabla;
+        bancoPreguntas = [];
+
+        for (let j = 1; j <= 10; j++) {
+            let respuestaCorrecta = numeroTabla * j;
+            let opcionesSet = new Set([respuestaCorrecta]);
+            
+            // Lógica robusta para distractores (evita congelamiento en números pequeños)
+            let intentos = 0;
+            while (opcionesSet.size < 4 && intentos < 30) {
+                intentos++;
+                let desvio = Math.floor(Math.random() * 7) - 3; // Desvío entre -3 y +3
+                let distractor = respuestaCorrecta + desvio;
+                
+                // Asegura que no sea el correcto, que sea mayor a 0 y que no sea negativo
+                if (distractor > 0 && distractor !== respuestaCorrecta) {
+                    opcionesSet.add(distractor);
+                }
+            }
+
+            // Si por azar matemático no se llenan las 4 opciones, usamos comodines fijos seguros alternativos
+            if (opcionesSet.size < 4) {
+                [respuestaCorrecta + 1, respuestaCorrecta + 2, respuestaCorrecta + 3].forEach(n => {
+                    if (opcionesSet.size < 4) opcionesSet.add(n);
+                });
+            }
+            
+            let opcionesArray = Array.from(opcionesSet).sort(() => Math.random() - 0.5);
+            let indiceCorrecto = opcionesArray.indexOf(respuestaCorrecta);
+
+            bancoPreguntas.push({
+                pregunta: `${numeroTabla} × ${j} = ?`,
+                opciones: opcionesArray,
+                correcta: indiceCorrecto,
+                resultado: respuestaCorrecta
+            });
+        }
+
+        bancoPreguntas.sort(() => Math.random() - 0.5);
+
+        document.getElementById('menu-screen').style.display = "none";
+        document.getElementById('game-screen').style.display = "block";
+        
+        puntajeTotal = 0;
+        indicePreguntaActual = 0;
+        document.getElementById('score').innerText = "0";
+        cargarPregunta();
+    }
+
+    function cargarPregunta() {
+        opcionSeleccionadaIndex = null;
+        document.getElementById('feedback').style.display = "none";
+        document.getElementById('next-btn').style.display = "none";
+        document.getElementById('verify-btn').style.display = "block";
+
+        let qData = bancoPreguntas[indicePreguntaActual];
+        document.getElementById('current-module').innerText = moduloSeleccionadoTexto;
+        document.getElementById('q-text').innerText = qData.pregunta;
+        
+        let porcentaje = (indicePreguntaActual / bancoPreguntas.length) * 100;
+        document.getElementById('p-bar').style.width = porcentaje + "%";
+
+        const optionsContainer = document.getElementById('options');
+        optionsContainer.innerHTML = "";
+
+        qData.opciones.forEach((opcion, index) => {
+            const boton = document.createElement('button');
+            boton.className = "option-btn";
+            boton.innerText = opcion;
+            boton.onclick = () => seleccionarOpcion(index, boton);
+            optionsContainer.appendChild(boton);
+        });
+    }
+
+    function seleccionarOpcion(index, boton) {
+        const botones = document.querySelectorAll('.option-btn');
+        botones.forEach(b => b.classList.remove('selected'));
+        boton.classList.add('selected');
+        opcionSeleccionadaIndex = index;
+    }
+
+    function verificarRespuesta() {
+        if (opcionSeleccionadaIndex === null) {
+            alert("Por favor, selecciona una respuesta antes de comprobar.");
+            return;
+        }
+
+        let qData = bancoPreguntas[indicePreguntaActual];
+        const feedbackDiv = document.getElementById('feedback');
+        
+        document.getElementById('verify-btn').style.display = "none";
+        document.getElementById('next-btn').style.display = "block";
+
+        if (opcionSeleccionadaIndex === qData.correcta) {
+            puntajeTotal += 10;
+            document.getElementById('score').innerText = puntajeTotal;
+            feedbackDiv.className = "feedback-box feedback-correct";
+            feedbackDiv.innerText = "¡Excelente! Respuesta correcta. 🎯";
+        } else {
+            feedbackDiv.className = "feedback-box feedback-incorrect";
+            feedbackDiv.innerText = `¡Oops! La respuesta correcta era ${qData.resultado}.`;
+        }
+        feedbackDiv.style.display = "block";
+    }
+
+    function siguientePregunta() {
+        indicePreguntaActual++;
+        if (indicePreguntaActual < bancoPreguntas.length) {
+            cargarPregunta();
+        } else {
+            document.getElementById('p-bar').style.width = "100%";
+            document.getElementById('question-container').innerHTML = `
+                <div style="text-align:center; padding: 20px 0;">
+                    <h3 style="color: var(--blue-duo); font-size: 24px; margin-bottom:10px;">¡Módulo Terminado! 🏆</h3>
+                    <p style="font-size:16px; color:#555;">Tus respuestas se están enviando a la planilla del director.</p>
+                    <div style="font-size: 22px; font-weight:bold; margin: 20px 0;">Puntaje: ⭐ ${puntajeTotal} / 100 pts</div>
+                    <div id="status-envio" class="status-envio">Procesando y guardando nota...</div>
+                    <button class="btn-action" style="margin-top: 20px; background-color:#ffc800; box-shadow: 0 4px 0 #e6b400;" onclick="volverAlMenu()">VOLVER AL MENÚ</button>
+                </div>
+            `;
+            document.getElementById('next-btn').style.display = "none";
+            enviarDatosAlDocente();
+        }
+    }
+
+    function volverAlMenu() {
+        document.getElementById('game-screen').style.display = "none";
+        document.getElementById('menu-screen').style.display = "block";
+    }
+
+    function enviarDatosAlDocente() {
+        var datosAEnviar = {
+            cedula: alumnoLogueado.cedula,
+            nombre: alumnoLogueado.nombre,
+            grado: alumnoLogueado.grado,
+            modulo: moduloSeleccionadoTexto,
+            puntaje: puntajeTotal
+        };
+
+        fetch(URL_GOOGLE_SCRIPT, {
+            method: 'POST',
+            mode: 'no-cors',
+            cache: 'no-cache',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(datosAEnviar)
+        })
+        .then(function() {
+            document.getElementById('status-envio').innerText = "✅ ¡Nota registrada con éxito en tu sección!";
+            document.getElementById('status-envio').style.color = "#58cc02";
+        })
+        .catch(function() {
+            document.getElementById('status-envio').innerText = "❌ Error de conexión al guardar nota.";
+            document.getElementById('status-envio').style.color = "#ea2b2b";
+        });
+    }
+</script>
+
+</body>
+</html>
